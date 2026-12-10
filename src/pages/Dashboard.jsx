@@ -67,8 +67,8 @@ export default function Dashboard({ user: propUser }) {
   };
 
   const loadVideo = (file) => {
-    if (file.size > 100 * 1024 * 1024) {
-      setError('Video file is too large. Maximum supported file size is 100MB.');
+    if (file.size > 300 * 1024 * 1024) {
+      setError('Video file is too large. Maximum supported file size is 300MB.');
       return;
     }
 
@@ -97,6 +97,16 @@ export default function Dashboard({ user: propUser }) {
     }
   };
 
+  const fmtTime = (s) =>
+  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  const seekTo = (sec) => {
+    if (videoRef.current) {
+      videoRef.current.currentTime = sec;
+      videoRef.current.play().catch(() => {});
+    }
+  };
+
   // Perform Real Violence Detection via Backend API
   const handleAnalyze = async () => {
     if (!videoFile) {
@@ -104,8 +114,8 @@ export default function Dashboard({ user: propUser }) {
       return;
     }
 
-    if (videoFile.size > 100 * 1024 * 1024) {
-      setError('Video file is too large. Maximum supported file size is 100MB.');
+    if (videoFile.size > 300 * 1024 * 1024) {
+      setError('Video file is too large. Maximum supported file size is 300MB.');
       return;
     }
 
@@ -150,15 +160,21 @@ export default function Dashboard({ user: propUser }) {
 
       const label = response.label || (isViolent ? 'Violent' : 'Non-Violent');
 
+      const flagged = response.flagged_windows ?? 0;
+      const analyzed = response.windows_analyzed ?? 0;
+
       setResult({
         label,
         isViolent,
         confidence: confidenceFormatted,
         violenceProbability: violenceProbFormatted,
         nonViolenceProbability: nonViolenceProbFormatted,
+        flaggedWindows: flagged,
+        windowsAnalyzed: analyzed,
+        segments: response.segments || [],
         summary: isViolent
-          ? 'Violence detected. Physical altercation or aggressive actions were identified in this video footage.'
-          : 'No violence detected. The video contains normal, non-aggressive human activity.'
+          ? `The model flagged ${flagged} of ${analyzed} sampled moments as possibly violent. Review the timestamps below to confirm.`
+          : 'No sampled moments were flagged as violent.'
       });
     } catch (err) {
       setError(err.message || 'An error occurred during video analysis. Please try again.');
@@ -497,6 +513,33 @@ export default function Dashboard({ user: propUser }) {
                     </div>
                   </div>
                 </div>
+
+                {result.isViolent && result.segments.length > 0 && (
+                  <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-semibold text-slate-300">Flagged Moments</h4>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        {result.flaggedWindows}/{result.windowsAnalyzed} windows
+                      </span>
+                    </div>
+                    <div className="max-h-48 overflow-y-auto space-y-1.5">
+                      {result.segments.map((seg, i) => (
+                        <button
+                          key={i}
+                          onClick={() => seekTo(seg.start_sec)}
+                          className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/70 hover:bg-slate-800 text-xs transition-colors cursor-pointer"
+                        >
+                          <span className="font-mono text-slate-200">
+                            {fmtTime(seg.start_sec)} – {fmtTime(seg.end_sec)}
+                          </span>
+                          <span className="font-mono text-rose-400">
+                            {(seg.max_probability * 100).toFixed(1)}%
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Analytical Summary Cards */}
                 <div className="space-y-2">
