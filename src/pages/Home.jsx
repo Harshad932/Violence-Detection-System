@@ -1,76 +1,84 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { 
-  ShieldAlert, 
-  ShieldCheck, 
-  Video, 
-  UploadCloud, 
-  Zap, 
-  Cpu, 
-  FileCheck, 
-  AlertTriangle, 
-  ChevronRight,
-  Play,
-  Layers,
-  Sparkles,
-  UserPlus
+import {
+  ArrowRight,
+  Video,
+  AlertTriangle,
+  CheckCircle2,
+  CloudUpload,
 } from 'lucide-react';
+import {
+  HERO_WINDOWS,
+  HERO_SEGMENTS,
+  FILMSTRIP_FRAMES,
+  DETECTION_CLASSES,
+  USE_CASES,
+  STACK_ITEMS,
+} from '../data/homepageData';
 
-export default function Home({ isAuthenticated: propAuth }) {
-  const { isAuthenticated: contextAuth } = useAuth();
-  const isAuthenticated = contextAuth ?? propAuth;
+export default function Home() {
+  const { isAuthenticated } = useAuth();
+  const [activeIdx, setActiveIdx] = useState(6);
+
+  const activeWindow = HERO_WINDOWS[activeIdx - 1] || HERO_WINDOWS[5];
+  const isViolent = activeWindow.verdict === 'Violence';
+  const activeFrameSrc = isViolent
+    ? activeWindow.seg === 'seg-2'
+      ? '/images/cctv_street_altercation.jpg'
+      : '/images/cctv_corridor_incident.jpg'
+    : '/images/cctv_courtyard_normal.jpg';
+  const activeCamLabel = isViolent
+    ? activeWindow.seg === 'seg-2'
+      ? 'CAM-07 · PARKING WALKWAY'
+      : 'CAM-04 · NORTH CORRIDOR'
+    : 'CAM-02 · COURTYARD WALKWAY';
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Background Glow Circles */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-teal-500/10 blur-[130px] rounded-full pointer-events-none -z-10" />
-      <div className="absolute top-96 right-10 w-[450px] h-[350px] bg-cyan-500/10 blur-[140px] rounded-full pointer-events-none -z-10" />
+    <div className="bg-brand-navy text-on-brand-navy">
+      {/* 1. High-Impact Dark Hero Showcase */}
+      <section className="bg-brand-navy border-b border-console-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin py-12 lg:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          {/* Left Copy Column (5 cols) */}
+          <div className="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <div className="flex flex-col gap-gutter-md">
+              <div className="inline-flex items-center gap-gutter-sm self-start px-3 py-1 rounded-sm bg-console-surface border border-console-border">
+                <span className="w-2 h-2 rounded-full bg-accent-blue" aria-hidden="true" />
+                <span className="font-mono text-mono-sm text-accent-blue">
+                  Automated CCTV Violence Review
+                </span>
+              </div>
 
-      {/* Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-              <span>Computer Vision Surveillance</span>
+              <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-brand-navy">
+                Upload surveillance footage. Find every violent second.
+              </h1>
+
+              <p className="font-body text-body-lg text-dark-on-surface-variant max-w-prose">
+                Drop any recorded video clip (MP4, AVI, MOV, MKV). ThreatLens scans it automatically in 3.0-second windows using a fine-tuned VideoMAE model and highlights the exact timestamps where violence occurs so you can jump straight to review.
+              </p>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.15]">
-              AI-Powered <span className="bg-gradient-to-r from-teal-400 via-cyan-300 to-sky-400 bg-clip-text text-transparent">Violence Detection</span> in Video
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-              An intelligent automated video analytics platform engineered to inspect CCTV camera feeds and uploaded clips. 
-              It dynamically classifies human activity into <strong className="text-rose-400 font-semibold">Violent</strong> or <strong className="text-emerald-400 font-semibold">Non-Violent</strong> categories with high-accuracy confidence metrics.
-            </p>
-
-            {/* Quick action buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-3">
+            <div className="flex flex-wrap items-center gap-gutter-md">
               {isAuthenticated ? (
                 <Link
                   to="/detect"
-                  className="flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-teal-400 via-teal-300 to-cyan-400 hover:brightness-110 shadow-xl shadow-teal-500/25 transition-all transform hover:-translate-y-0.5"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue transition-colors duration-state-change ease-state-change"
                 >
-                  <Video className="w-5 h-5 stroke-[2.5]" />
-                  <span>Open Detection Studio</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <span>Open Workspace</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               ) : (
                 <>
                   <Link
                     to="/register"
-                    className="flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-teal-400 via-teal-300 to-cyan-400 hover:brightness-110 shadow-xl shadow-teal-500/25 transition-all transform hover:-translate-y-0.5"
+                    className="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue transition-colors duration-state-change ease-state-change"
                   >
-                    <UserPlus className="w-5 h-5 stroke-[2.5]" />
                     <span>Create Account</span>
-                    <ChevronRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
-
                   <Link
                     to="/login"
-                    className="flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition-colors"
+                    className="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded border border-console-border bg-console-surface text-on-console-surface font-label text-label-lg hover:bg-console-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue transition-colors duration-state-change ease-state-change"
                   >
                     <span>Sign In</span>
                   </Link>
@@ -79,256 +87,512 @@ export default function Home({ isAuthenticated: propAuth }) {
 
               <a
                 href="#how-it-works"
-                className="flex items-center gap-2 px-5 py-3.5 rounded-xl font-medium text-slate-400 hover:text-white transition-colors"
+                className="inline-flex items-center gap-gutter-xs px-2 py-2 font-label text-label-lg text-accent-blue hover:underline"
               >
-                <span>How It Works</span>
+                How It Works
               </a>
             </div>
+
+            {/* Honest Factual Spec Row */}
+            <dl className="pt-gutter-md border-t border-console-border grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <div className="flex flex-col gap-gutter-xs">
+                <dt className="font-label text-label-sm text-console-muted">Video Formats</dt>
+                <dd className="font-mono text-mono-sm text-on-brand-navy">MP4, AVI, MOV, MKV</dd>
+              </div>
+              <div className="flex flex-col gap-gutter-xs">
+                <dt className="font-label text-label-sm text-console-muted">Scan Window</dt>
+                <dd className="font-mono text-mono-sm text-on-brand-navy tabular-nums">3.0s · 16 frames</dd>
+              </div>
+              <div className="flex flex-col gap-gutter-xs">
+                <dt className="font-label text-label-sm text-console-muted">Alert Threshold</dt>
+                <dd className="font-mono text-mono-sm text-on-brand-navy tabular-nums">Threshold: 0.90</dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Hero Surveillance Card Mockup */}
-          <div className="lg:col-span-5">
-            <div className="relative rounded-2xl glass-panel-glow p-5 overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></div>
-                  <span className="text-xs font-mono font-semibold text-slate-300 tracking-wider">LIVE FEED // CAM-04</span>
+          {/* Right Interactive Hero Console (7 cols) */}
+          <div className="lg:col-span-7">
+            <div className="bg-console-surface border border-console-border rounded-md overflow-hidden">
+              {/* Console Top Bar */}
+              <div className="bg-console-elevated border-b border-console-border px-gutter-md py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div className="flex items-center gap-gutter-sm">
+                  <Video className="w-4 h-4 text-accent-blue shrink-0" aria-hidden="true" />
+                  <span className="font-mono text-mono-md text-on-console-surface">
+                    north_corridor_cam04.mp4
+                  </span>
+                  <span className="font-mono text-mono-sm text-console-muted tabular-nums">
+                    · 00:42
+                  </span>
                 </div>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-teal-400 border border-teal-500/20">
-                  FPS: 30.0 | RES: 1080P
+                <span
+                  role="status"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-label text-label-sm border ${
+                    isViolent
+                      ? 'bg-verdict-violence-dark-bg border-verdict-violence-dark-border text-verdict-violence-console'
+                      : 'bg-verdict-safe-dark-bg border-verdict-safe-dark-border text-verdict-safe-console'
+                  }`}
+                >
+                  {isViolent ? (
+                    <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                  <span>{isViolent ? 'VIOLENCE' : 'NON-VIOLENCE'}</span>
                 </span>
               </div>
 
-              {/* Simulated Screen */}
-              <div className="relative aspect-video rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden flex flex-col justify-between p-4">
-                {/* Surveillance grid overlay */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293710_1px,transparent_1px),linear-gradient(to_bottom,#1f293710_1px,transparent_1px)] bg-[size:1.5rem_1.5rem] pointer-events-none"></div>
+              {/* Real CCTV Surveillance Viewport */}
+              <div className="relative aspect-video bg-brand-navy overflow-hidden border-b border-console-border">
+                <img
+                  src={activeFrameSrc}
+                  alt={
+                    isViolent
+                      ? 'CCTV corridor surveillance footage showing physical altercation flagged by ThreatLens'
+                      : 'CCTV courtyard surveillance footage showing normal walking activity'
+                  }
+                  className="w-full h-full object-cover"
+                />
 
-                <div className="relative z-10 flex justify-between items-start">
-                  <div className="bg-black/70 backdrop-blur-sm px-2.5 py-1 rounded text-[11px] font-mono text-slate-300 border border-white/10">
-                    SECTOR 07 • CORRIDOR B
-                  </div>
-                  <div className="bg-rose-500/20 backdrop-blur-sm px-2.5 py-1 rounded text-[11px] font-bold text-rose-400 border border-rose-500/40 flex items-center gap-1.5 animate-pulse">
-                    <AlertTriangle className="w-3 h-3" />
-                    <span>HIGH THREAT DETECTED</span>
-                  </div>
-                </div>
-
-                {/* Bounding box mock in center */}
-                <div className="relative z-10 mx-auto w-3/4 h-24 border-2 border-dashed border-rose-500/80 rounded-lg flex items-center justify-center bg-rose-500/5">
-                  <div className="text-center">
-                    <span className="px-2 py-0.5 bg-rose-600 text-white text-[10px] font-bold rounded uppercase tracking-wider">
-                      Target Action: Physical Altercation
+                {/* Detection Framing Overlay (Visible only during Violence windows) */}
+                {isViolent && (
+                  <div className="absolute top-1/4 right-[18%] sm:right-1/4 w-36 sm:w-44 h-28 sm:h-36 border-2 border-verdict-violence-bright rounded-sm pointer-events-none">
+                    <span className="inline-block px-1.5 py-0.5 bg-verdict-violence text-on-verdict-violence font-mono text-[11px] sm:text-mono-sm tabular-nums">
+                      ALTERCATION · {activeWindow.prob.toFixed(2)}
                     </span>
-                    <p className="text-[11px] text-rose-300 mt-1 font-mono">Confidence: 94.8%</p>
+                  </div>
+                )}
+
+                {/* Top-Left Camera ID */}
+                <div className="absolute top-3 left-3 px-2.5 py-1 rounded-sm bg-brand-navy border border-console-border">
+                  <span className="font-mono text-[11px] sm:text-mono-sm text-on-brand-navy">
+                    {activeCamLabel}
+                  </span>
+                </div>
+
+                {/* Top-Right Playhead & Probability */}
+                <div className="absolute top-3 right-3 px-2.5 py-1 rounded-sm bg-brand-navy border border-console-border flex items-center gap-gutter-sm">
+                  <span className="font-mono text-[11px] sm:text-mono-sm text-on-brand-navy tabular-nums">
+                    {activeWindow.time} / 00:42
+                  </span>
+                  <span className="text-console-muted" aria-hidden="true">|</span>
+                  <span
+                    className={`font-mono text-[11px] sm:text-mono-sm tabular-nums ${
+                      isViolent ? 'text-verdict-violence-console' : 'text-verdict-safe-console'
+                    }`}
+                  >
+                    p = {activeWindow.prob.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Probability Scrubber & Clickable Flagged Timestamps */}
+              <div className="p-gutter-md bg-console-surface flex flex-col gap-gutter-md">
+                <div className="flex flex-col gap-gutter-xs">
+                  <div className="flex items-center justify-between gap-gutter-sm">
+                    <span className="font-label text-label-sm text-on-console-surface">
+                      Window Probability Timeline
+                    </span>
+                    <span className="font-mono text-mono-sm text-accent-blue tabular-nums">
+                      Threshold: 0.90
+                    </span>
+                  </div>
+                  <div
+                    className="grid gap-1 items-end h-12 px-2 py-1.5 rounded bg-brand-navy border border-console-border"
+                    style={{ gridTemplateColumns: 'repeat(14, minmax(0, 1fr))' }}
+                  >
+                    {HERO_WINDOWS.map((w) => {
+                      const heightPct = Math.max(16, Math.round(w.prob * 100));
+                      const barViolent = w.prob >= 0.9;
+                      const isActiveBar = w.idx === activeIdx;
+
+                      return (
+                        <button
+                          key={w.idx}
+                          type="button"
+                          onClick={() => setActiveIdx(w.idx)}
+                          aria-label={`Jump to ${w.time} (${w.verdict}, p=${w.prob.toFixed(2)})`}
+                          title={`${w.time} · p = ${w.prob.toFixed(2)}`}
+                          style={{ height: `${heightPct}%` }}
+                          className={`w-full rounded-sm transition-colors duration-state-change ease-state-change cursor-pointer ${
+                            barViolent
+                              ? isActiveBar
+                                ? 'bg-verdict-violence-bright ring-2 ring-on-brand-navy'
+                                : 'bg-verdict-violence-bright opacity-80 hover:opacity-100'
+                              : isActiveBar
+                                ? 'bg-verdict-safe-bright ring-2 ring-on-brand-navy'
+                                : 'bg-console-elevated hover:bg-accent-blue'
+                          }`}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Bottom stats ticker */}
-                <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-slate-400 bg-black/60 backdrop-blur-sm p-2 rounded border border-white/5">
-                  <span className="text-emerald-400">Non-Violent: 5.2%</span>
-                  <span className="text-rose-400 font-bold">Violent: 94.8%</span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                  {HERO_SEGMENTS.map((seg) => {
+                    const isSegActive = activeWindow.seg === seg.id;
+                    return (
+                      <button
+                        key={seg.id}
+                        type="button"
+                        onClick={() => setActiveIdx(seg.targetIdx)}
+                        className={`text-left p-2.5 rounded transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-xs cursor-pointer ${
+                          isSegActive
+                            ? seg.isViolent
+                              ? 'bg-verdict-violence-dark-bg border border-verdict-violence-bright'
+                              : 'bg-verdict-safe-dark-bg border border-verdict-safe-bright'
+                            : 'bg-console-elevated border border-console-border hover:border-console-muted'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-gutter-xs">
+                          <span className="font-mono text-mono-sm text-on-console-surface tabular-nums">
+                            {seg.range}
+                          </span>
+                          <span
+                            className={`font-label text-[11px] font-bold tracking-[0.2px] ${
+                              seg.isViolent
+                                ? 'text-verdict-violence-console'
+                                : 'text-verdict-safe-console'
+                            }`}
+                          >
+                            {seg.verdict}
+                          </span>
+                        </div>
+                        <span className="font-mono text-mono-sm text-console-muted tabular-nums">
+                          Peak p = {seg.peak} · Jump
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-
-              {/* Quick Spec list */}
-              <div className="grid grid-cols-2 gap-3 mt-4 text-xs">
-                <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
-                  <span className="text-slate-400 text-[11px]">Primary Task</span>
-                  <p className="font-semibold text-slate-200 mt-0.5">Binary Video Classification</p>
-                </div>
-                <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
-                  <span className="text-slate-400 text-[11px]">Inference Mode</span>
-                  <p className="font-semibold text-teal-400 mt-0.5">Temporal Feature Scoring</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* System Highlights / Metrics */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-y border-slate-900">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80">
-            <div className="text-3xl font-extrabold text-teal-400">2-Class</div>
-            <div className="text-xs text-slate-400 mt-1">Violent vs Non-Violent</div>
-          </div>
-          <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80">
-            <div className="text-3xl font-extrabold text-cyan-400">96.8%</div>
-            <div className="text-xs text-slate-400 mt-1">Benchmark Precision</div>
-          </div>
-          <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80">
-            <div className="text-3xl font-extrabold text-sky-400">&lt; 150ms</div>
-            <div className="text-xs text-slate-400 mt-1">Response Latency</div>
-          </div>
-          <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80">
-            <div className="text-3xl font-extrabold text-emerald-400">100%</div>
-            <div className="text-xs text-slate-400 mt-1">Automated Frame Review</div>
-          </div>
-        </div>
-      </section>
-
-      {/* What it detects (Classification Schema) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl font-bold text-white tracking-tight">
-            How The System Distinguishes Actions
-          </h2>
-          <p className="text-slate-400 text-sm mt-3">
-            Using spatial movement vectors and deep motion analytics, the model isolates hostile physical aggression from benign rapid motion.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Violent Category Card */}
-          <div className="p-6 rounded-2xl bg-gradient-to-br from-rose-950/30 to-slate-900/80 border border-rose-500/30 shadow-lg relative overflow-hidden group">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400">
-                <ShieldAlert className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-rose-400">Violent Classification</h3>
-                <p className="text-xs text-slate-400">Triggers alert & threat level calculation</p>
-              </div>
-            </div>
-
-            <ul className="space-y-3 text-sm text-slate-300">
-              <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mt-2 shrink-0"></span>
-                <span><strong>Physical Combat & Brawls:</strong> Punches, kicks, aggressive body tackles, and wrestling movements.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mt-2 shrink-0"></span>
-                <span><strong>Weapon Brandishing & Attacks:</strong> Threatening postures involving blunt or edged objects.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mt-2 shrink-0"></span>
-                <span><strong>Mob Rushes & Hostile Agitation:</strong> Chaotic high-acceleration group confrontations.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mt-2 shrink-0"></span>
-                <span><strong>Forcible Restraint / Robbery:</strong> Non-consensual grabbing, pushing, and violent takedowns.</span>
-              </li>
-            </ul>
-
-            <div className="mt-6 pt-4 border-t border-rose-500/20 flex items-center justify-between text-xs font-mono text-rose-300">
-              <span>System Output:</span>
-              <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold border border-rose-500/30">FLAG: VIOLENT [THREAT: HIGH]</span>
-            </div>
-          </div>
-
-          {/* Non-Violent Category Card */}
-          <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-950/30 to-slate-900/80 border border-emerald-500/30 shadow-lg relative overflow-hidden group">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-emerald-400">Non-Violent (Normal)</h3>
-                <p className="text-xs text-slate-400">Classified as normal ambient activity</p>
-              </div>
-            </div>
-
-            <ul className="space-y-3 text-sm text-slate-300">
-              <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                <span><strong>Pedestrian & Office Movement:</strong> Normal walking, brisk walking, standing, and conversational gestures.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                <span><strong>Social & Friendly Contact:</strong> Hugging, handshakes, high-fives, and harmless physical greetings.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                <span><strong>Athletic & Sports Activity:</strong> Controlled running, jogging, jumping, exercises without assault signals.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                <span><strong>Everyday Handling of Belongings:</strong> Carrying bags, opening doors, handling workplace tools.</span>
-              </li>
-            </ul>
-
-            <div className="mt-6 pt-4 border-t border-emerald-500/20 flex items-center justify-between text-xs font-mono text-emerald-300">
-              <span>System Output:</span>
-              <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">FLAG: NON-VIOLENT [STATUS: SAFE]</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* How It Works Workflow */}
-      <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-900">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-400">Pipeline Architecture</span>
-          <h2 className="text-3xl font-bold text-white tracking-tight mt-2">
-            3-Step Detection Pipeline
-          </h2>
-          <p className="text-slate-400 text-sm mt-2">
-            How surveillance video passes through spatial and temporal layers to produce instant metrics.
-          </p>
+      {/* 2. Visual 16-Frame VideoMAE Strip */}
+      <section className="bg-console-surface border-b border-console-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div className="flex flex-col gap-gutter-xs max-w-2xl">
+              <span className="font-mono text-mono-sm text-accent-blue uppercase tracking-wider">
+                Inside Temporal Deep Learning
+              </span>
+              <h2 className="font-display text-display-md-mobile lg:text-display-md text-on-console-surface">
+                How ThreatLens actually sees a video
+              </h2>
+              <p className="font-body text-body-md text-dark-on-surface-variant">
+                Instead of guessing from a single static image, OpenCV samples 16 consecutive frames (224×224) across every 3.0-second window. VideoMAE scores motion across those frames and spikes when a physical altercation begins.
+              </p>
+            </div>
+            <div className="px-3 py-2 rounded bg-brand-navy border border-console-border shrink-0 self-start md:self-auto">
+              <span className="font-mono text-mono-sm text-on-brand-navy tabular-nums">
+                16 frames / 3.0s window · Threshold: 0.90
+              </span>
+            </div>
+          </div>
+
+          <div className="p-gutter-md sm:p-gutter-lg rounded-md bg-brand-navy border border-console-border flex flex-col gap-gutter-lg">
+            {/* Sequential Frame Filmstrip */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-gutter-sm">
+              {FILMSTRIP_FRAMES.map((frame) => (
+                <div key={frame.badge} className="flex flex-col gap-gutter-xs">
+                  <div
+                    className={`relative aspect-video rounded-sm overflow-hidden ${
+                      frame.flagged
+                        ? 'border-2 border-verdict-violence-bright'
+                        : 'border border-console-border'
+                    }`}
+                  >
+                    <img
+                      src={frame.src}
+                      alt={frame.alt}
+                      className="w-full h-full object-cover"
+                    />
+                    <span
+                      className={`absolute bottom-1 left-1 px-1.5 py-0.5 rounded-sm font-mono text-[11px] tabular-nums ${
+                        frame.flagged
+                          ? 'bg-verdict-violence text-on-verdict-violence'
+                          : 'bg-brand-navy text-verdict-safe-console'
+                      }`}
+                    >
+                      {frame.badge}
+                    </span>
+                  </div>
+                  <span
+                    className={`font-body text-body-sm ${
+                      frame.flagged ? 'text-verdict-violence-console' : 'text-console-muted'
+                    }`}
+                  >
+                    {frame.caption}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Aligned Probability Bars */}
+            <div className="pt-gutter-md border-t border-console-border flex flex-col gap-gutter-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-label text-label-sm text-console-muted">
+                  Per-Window Violence Probability
+                </span>
+                <span className="font-mono text-mono-sm text-verdict-violence-console tabular-nums">
+                  Merged Flagged Segment: 00:12 – 00:18
+                </span>
+              </div>
+              <div className="grid grid-cols-6 gap-gutter-sm items-end h-16 pt-2">
+                {FILMSTRIP_FRAMES.map((frame) => (
+                  <div
+                    key={frame.badge}
+                    className={`${frame.barHeightClass} rounded-sm ${
+                      frame.flagged ? 'bg-verdict-violence-bright' : 'bg-verdict-safe-bright'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 relative">
-            <div className="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400 mb-4 font-bold text-lg">
-              01
-            </div>
-            <h3 className="text-lg font-bold text-white mb-2">Video Ingestion & Preview</h3>
-            <p className="text-sm text-slate-400">
-              Upload local video surveillance footage (MP4, WebM) or load benchmark test samples with instant video player inspection.
-            </p>
+      {/* 3. How It Works (3 Visual Workflow Stages) */}
+      <section id="how-it-works" className="bg-brand-navy border-b border-console-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div className="flex flex-col gap-gutter-xs max-w-2xl">
+            <span className="font-mono text-mono-sm text-accent-blue uppercase tracking-wider">
+              3-Step Workflow
+            </span>
+            <h2 className="font-display text-display-md-mobile lg:text-display-md text-on-brand-navy">
+              From raw recording to verified timestamps
+            </h2>
           </div>
 
-          <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 relative">
-            <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-4 font-bold text-lg">
-              02
-            </div>
-            <h3 className="text-lg font-bold text-white mb-2">Spatiotemporal Deep Learning</h3>
-            <p className="text-sm text-slate-400">
-              Convolutional layers extract spatial scene features while temporal sequence analysis (LSTM / 3D-CNN) monitors motion velocity and impact spikes.
-            </p>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            {/* Stage 1: Upload */}
+            <article className="h-full p-gutter-lg rounded-md bg-console-surface border border-console-border flex flex-col justify-between gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="font-mono text-mono-sm text-accent-blue">
+                  01 · UPLOAD YOUR FOOTAGE
+                </span>
+                <h3 className="font-headline text-headline-md text-on-console-surface">
+                  Drop recorded surveillance clips
+                </h3>
+                <p className="font-body text-body-md text-dark-on-surface-variant">
+                  Upload MP4, AVI, MOV, or MKV files up to 300 MB into the authenticated Detection Workspace and preview playback immediately.
+                </p>
+              </div>
+              <div className="p-4 rounded bg-brand-navy border border-dashed border-dark-primary flex flex-col items-center justify-center gap-gutter-xs text-center">
+                <CloudUpload className="w-6 h-6 text-accent-blue" aria-hidden="true" />
+                <span className="font-label text-label-md text-on-brand-navy">
+                  Drop surveillance clip here
+                </span>
+                <span className="font-mono text-mono-sm text-console-muted">
+                  MP4 · AVI · MOV · MKV (max 300 MB)
+                </span>
+              </div>
+            </article>
 
-          <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 relative">
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-4 font-bold text-lg">
-              03
-            </div>
-            <h3 className="text-lg font-bold text-white mb-2">Confidence & Alert Output</h3>
-            <p className="text-sm text-slate-400">
-              The platform renders the definitive verdict: <strong>Violent</strong> vs. <strong>Non-Violent</strong> alongside a precise confidence percentage score.
-            </p>
+            {/* Stage 2: Scan */}
+            <article className="h-full p-gutter-lg rounded-md bg-console-surface border border-console-border flex flex-col justify-between gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="font-mono text-mono-sm text-accent-blue">
+                  02 · AI SCANS EVERY WINDOW
+                </span>
+                <h3 className="font-headline text-headline-md text-on-console-surface">
+                  16-frame VideoMAE inference
+                </h3>
+                <p className="font-body text-body-md text-dark-on-surface-variant">
+                  FastAPI + OpenCV sample 16 frames (224×224) across 3.0-second sliding windows. Fine-tuned VideoMAE scores each window against your threshold.
+                </p>
+              </div>
+              <div className="p-4 rounded bg-brand-navy border border-console-border flex flex-col gap-gutter-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-mono-sm text-console-muted">Sliding Window</span>
+                  <span className="font-mono text-mono-sm text-accent-blue tabular-nums">
+                    3.0s · 16 frames
+                  </span>
+                </div>
+                <div className="grid grid-cols-4 gap-1.5">
+                  <div className="h-2 rounded-sm bg-verdict-safe-bright" />
+                  <div className="h-2 rounded-sm bg-verdict-violence-bright" />
+                  <div className="h-2 rounded-sm bg-verdict-violence-bright" />
+                  <div className="h-2 rounded-sm bg-verdict-safe-bright" />
+                </div>
+                <span className="font-mono text-mono-sm text-console-muted tabular-nums">
+                  Threshold: 0.90 · Segment merge ON
+                </span>
+              </div>
+            </article>
+
+            {/* Stage 3: Jump */}
+            <article className="h-full p-gutter-lg rounded-md bg-console-surface border border-console-border flex flex-col justify-between gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="font-mono text-mono-sm text-accent-blue">
+                  03 · JUMP TO FLAGGED SECONDS
+                </span>
+                <h3 className="font-headline text-headline-md text-on-console-surface">
+                  Click any timestamp to verify
+                </h3>
+                <p className="font-body text-body-md text-dark-on-surface-variant">
+                  Adjacent high-probability windows merge into clean incident intervals. Click a timestamp to seek the video player straight to that moment.
+                </p>
+              </div>
+              <div className="p-3 rounded bg-brand-navy border border-console-border flex flex-col gap-gutter-xs">
+                <div className="px-2.5 py-1.5 rounded-sm bg-verdict-violence-dark-bg border border-verdict-violence-dark-border flex items-center justify-between gap-2">
+                  <span className="font-mono text-mono-sm text-on-console-surface tabular-nums">
+                    00:12 – 00:18
+                  </span>
+                  <span className="font-label text-label-sm text-verdict-violence-console tabular-nums">
+                    VIOLENCE · 0.94
+                  </span>
+                </div>
+                <div className="px-2.5 py-1.5 rounded-sm bg-console-elevated border border-console-border flex items-center justify-between gap-2">
+                  <span className="font-mono text-mono-sm text-on-console-surface tabular-nums">
+                    00:28 – 00:32
+                  </span>
+                  <span className="font-label text-label-sm text-verdict-violence-console tabular-nums">
+                    VIOLENCE · 0.91
+                  </span>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
+      </section>
 
-        {/* Call to action card */}
-        <div className="mt-16 rounded-2xl bg-gradient-to-r from-slate-900 via-teal-950/40 to-slate-900 border border-teal-500/30 p-8 sm:p-10 text-center max-w-4xl mx-auto shadow-2xl">
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Ready to test video surveillance detection?
-          </h3>
-          <p className="text-slate-300 text-sm max-w-xl mx-auto mt-2">
-            Create an account or sign in to upload surveillance footage and run automated violence detection.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-4">
+      {/* 4. Classification & Edge Cases */}
+      <section className="bg-console-surface border-b border-console-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div className="flex flex-col gap-gutter-xs max-w-2xl">
+            <span className="font-mono text-mono-sm text-accent-blue uppercase tracking-wider">
+              Classification &amp; Edge Cases
+            </span>
+            <h2 className="font-display text-display-md-mobile lg:text-display-md text-on-console-surface">
+              What ThreatLens detects — and why humans stay in the loop
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            {DETECTION_CLASSES.map((item) => (
+              <article
+                key={item.title}
+                className={`h-full rounded-md bg-brand-navy border ${item.borderStyle} overflow-hidden flex flex-col`}
+              >
+                <div className={`relative aspect-video overflow-hidden border-b ${item.borderStyle}`}>
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    className="w-full h-full object-cover"
+                  />
+                  <div
+                    className={`absolute top-3 left-3 px-2.5 py-1 rounded-sm font-label text-label-sm ${item.badgeStyle}`}
+                  >
+                    {item.badge}
+                  </div>
+                </div>
+                <div className="p-gutter-lg flex flex-col gap-gutter-xs flex-1">
+                  <h3 className="font-title text-title-lg text-on-brand-navy">{item.title}</h3>
+                  <p className="font-body text-body-md text-dark-on-surface-variant">
+                    {item.description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Who It Helps / Real Use Cases */}
+      <section className="bg-brand-navy border-b border-console-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div className="flex flex-col gap-gutter-xs max-w-2xl">
+            <span className="font-mono text-mono-sm text-accent-blue uppercase tracking-wider">
+              Where It Fits
+            </span>
+            <h2 className="font-headline text-headline-lg text-on-brand-navy">
+              Built for post-incident video review
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            {USE_CASES.map((uc) => (
+              <div
+                key={uc.title}
+                className="h-full p-gutter-md rounded-md bg-console-surface border border-console-border flex items-center gap-gutter-md"
+              >
+                <img
+                  src={uc.image}
+                  alt={uc.alt}
+                  className="w-24 h-20 object-cover rounded-sm border border-console-border shrink-0"
+                />
+                <div className="flex flex-col gap-gutter-xs">
+                  <h3 className="font-title text-title-md text-on-console-surface">{uc.title}</h3>
+                  <p className="font-body text-body-sm text-dark-on-surface-variant">
+                    {uc.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Compact Engineering Stack & Honest Scope */}
+      <section className="bg-console-surface border-b border-console-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-sm">
+            <h2 className="font-title text-title-lg text-on-console-surface">System Architecture</h2>
+            <span className="font-body text-body-sm text-console-muted">
+              Recorded clip inspection · Does not claim live 24/7 RTSP streaming
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+            {STACK_ITEMS.map((item) => (
+              <div
+                key={item.label}
+                className="h-full p-gutter-md rounded bg-brand-navy border border-console-border flex flex-col gap-gutter-xs"
+              >
+                <span className="font-mono text-mono-sm text-accent-blue">{item.label}</span>
+                <span className="font-title text-title-md text-on-brand-navy">{item.title}</span>
+                <span className="font-body text-body-sm text-console-muted">{item.detail}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Bottom Call to Action */}
+      <section className="bg-brand-navy">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-page-margin py-section flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs max-w-xl">
+            <h2 className="font-headline text-headline-lg text-on-brand-navy">
+              Ready to scan your first surveillance clip?
+            </h2>
+            <p className="font-body text-body-md text-dark-on-surface-variant">
+              Create an account to open the Detection Workspace, or sign in to continue reviewing flagged segments.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-gutter-md shrink-0">
             {isAuthenticated ? (
               <Link
                 to="/detect"
-                className="px-6 py-3 rounded-xl font-bold bg-teal-400 text-slate-950 hover:bg-teal-300 transition-colors shadow-lg shadow-teal-500/20"
+                className="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue transition-colors duration-state-change ease-state-change"
               >
-                Go to Detection Studio
+                Open Workspace
               </Link>
             ) : (
               <>
                 <Link
                   to="/register"
-                  className="px-6 py-3 rounded-xl font-bold bg-gradient-to-r from-teal-400 to-cyan-400 text-slate-950 hover:brightness-110 transition-all shadow-lg shadow-teal-500/20"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue transition-colors duration-state-change ease-state-change"
                 >
                   Create Account
                 </Link>
                 <Link
                   to="/login"
-                  className="px-6 py-3 rounded-xl font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition-colors"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded border border-console-border bg-console-surface text-on-console-surface font-label text-label-lg hover:bg-console-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue transition-colors duration-state-change ease-state-change"
                 >
                   Sign In
                 </Link>

@@ -1,17 +1,16 @@
 /**
  * API Service for Spring Boot Backend integration
- * 
+ *
  * Endpoints:
- * - POST /auth/register   -> RegisterRequest { username, password, email } => String message
- * - POST /auth/login      -> LoginRequest { username, password } => LoginResponse { token }
- * - GET  /api/users/me    -> Headers: Authorization: Bearer <token> => UserProfileResponse { userId, username, email }
+ * - POST /auth/register         -> RegisterRequest { username, password, email } => String message
+ * - POST /auth/login            -> LoginRequest { username (or email), password } => LoginResponse { token }
+ * - POST /auth/forgot-password  -> ForgotPasswordRequest { email, username, newPassword, confirmPassword } => String message
+ * - GET  /api/users/me          -> Headers: Authorization: Bearer <token> => UserProfileResponse { userId, username, email }
+ * - POST /predict               -> Multipart form 'file' with Bearer token => PredictionResponse
  */
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
 
-/**
- * Helper to handle HTTP errors and extract meaningful messages from backend ApiErrorResponse
- */
 async function handleResponse(response) {
   const contentType = response.headers.get('content-type') || '';
   let responseData;
@@ -30,9 +29,9 @@ async function handleResponse(response) {
     } else if (typeof responseData === 'string' && responseData.trim()) {
       errorMessage = responseData;
     } else if (response.status === 401) {
-      errorMessage = 'Invalid username or password';
+      errorMessage = 'Invalid username/email or password';
     } else if (response.status === 413) {
-      errorMessage = 'Video file is too large. Please upload a smaller video (maximum 100MB).';
+      errorMessage = 'Video file is too large. Please upload a smaller video (maximum 300MB).';
     } else if (response.status === 409) {
       errorMessage = 'User with this username or email already exists';
     } else if (response.status === 400) {
@@ -48,14 +47,10 @@ async function handleResponse(response) {
   return responseData;
 }
 
-/**
- * Helper wrapper around fetch with friendly network/connection error messages
- */
 async function request(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-  
+
   const headers = { ...options.headers };
-  // Only default to application/json if the body is not FormData
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
@@ -67,7 +62,6 @@ async function request(endpoint, options = {}) {
     });
     return await handleResponse(response);
   } catch (err) {
-    // Check if network failed entirely (server down, CORS blocked, etc.)
     if (err instanceof TypeError && err.message.toLowerCase().includes('fetch')) {
       const networkError = new Error(
         'Unable to reach the server. Please check your network connection and try again.'
@@ -83,7 +77,7 @@ export const api = {
   /**
    * Register a new user
    * @param {{ username: string, email: string, password: string }} data
-   * @returns {Promise<string>} response message
+   * @returns {Promise<string>}
    */
   async register({ username, email, password }) {
     return request('/auth/register', {
@@ -91,13 +85,13 @@ export const api = {
       body: JSON.stringify({
         username: username.trim(),
         email: email.trim(),
-        password: password,
+        password,
       }),
     });
   },
 
   /**
-   * Log in user and obtain JWT token
+   * Log in user using either username or email and obtain JWT token
    * @param {{ username: string, password: string }} data
    * @returns {Promise<{ token: string }>}
    */
@@ -106,14 +100,31 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({
         username: username.trim(),
-        password: password,
+        password,
+      }),
+    });
+  },
+
+  /**
+   * Reset user password when username and email match (no email verification)
+   * @param {{ email: string, username: string, newPassword: string, confirmPassword: string }} data
+   * @returns {Promise<string>}
+   */
+  async forgotPassword({ email, username, newPassword, confirmPassword }) {
+    return request('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: email.trim(),
+        username: username.trim(),
+        newPassword,
+        confirmPassword,
       }),
     });
   },
 
   /**
    * Fetch current authenticated user profile
-   * @param {string} token - JWT token
+   * @param {string} token
    * @returns {Promise<{ userId: number, username: string, email: string }>}
    */
   async getCurrentUser(token) {
@@ -127,9 +138,9 @@ export const api = {
 
   /**
    * Upload video file and obtain violence detection prediction
-   * @param {File|Blob} file - Video file
-   * @param {string} token - JWT authentication token
-   * @returns {Promise<{ label: string, is_violent: boolean, confidence: number, violence_probability: number }>}
+   * @param {File|Blob} file
+   * @param {string} token
+   * @returns {Promise<object>}
    */
   async predictViolence(file, token) {
     const formData = new FormData();
@@ -146,5 +157,5 @@ export const api = {
 
   getBaseUrl() {
     return API_BASE_URL;
-  }
+  },
 };

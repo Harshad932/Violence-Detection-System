@@ -3,27 +3,38 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    background-color: #0A0E18;
+    color: #F8FAFC;
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-slate-950 text-slate-100 overflow-x-hidden;
+    @apply bg-brand-navy text-on-brand-navy font-body overflow-x-hidden antialiased;
+  }
+
+  /* Consistent crisp scrollbars for dark console panels */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #070B13;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #293548;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334155;
   }
 }
 
-/* Custom subtle glassmorphism utilities */
-.glass-panel {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.glass-panel-glow {
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(20, 184, 166, 0.25);
-  box-shadow: 0 0 25px -5px rgba(20, 184, 166, 0.15);
-}
-
-.radial-bg {
-  background-image: radial-gradient(circle at 50% -20%, rgba(20, 184, 166, 0.15), rgba(15, 23, 42, 0) 70%);
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
